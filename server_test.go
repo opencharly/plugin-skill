@@ -137,7 +137,8 @@ func TestSkillsDoNotShareAMoniker(t *testing.T) {
 	here.skill(t, "same/SKILL.md", "same")
 	here.skill(t, "same.md", "same")
 
-	ask := func(agent bool, other spec.KindNode, stack map[string][]spec.Ref) []string {
+	// name is the other node's name in the load: `second` is of the same project, `ns.second` of another one.
+	ask := func(name string, agent bool, other spec.KindNode, stack map[string][]spec.Ref) []string {
 		location := "same/SKILL.md"
 		if agent {
 			location = "same.md"
@@ -147,36 +148,40 @@ func TestSkillsDoNotShareAMoniker(t *testing.T) {
 			other.Kind = "skill"
 		}
 		return validate(t, plugin, spec.ValidateInput{Identity: "first", Repo_root: spec.Directory(here), Stack: stack,
-			Body: body(location, "core", "app", agent), Node: map[string]spec.KindNode{"ns.second": other}})
+			Body: body(location, "core", "app", agent), Node: map[string]spec.KindNode{name: other}})
 	}
 	at := func(location, family, owner string, agent bool) spec.KindNode {
 		return spec.KindNode{Body: body(location, family, owner, agent)}
 	}
-	both := map[string][]spec.Ref{"box": {"app", "ns.lib"}}
-	apart := map[string][]spec.Ref{"box": {"app"}, "pod": {"ns.lib"}}
+	both := map[string][]spec.Ref{"box": {"app", "lib", "ns.lib"}}
+	apart := map[string][]spec.Ref{"box": {"app"}, "pod": {"lib", "ns.lib"}}
 
 	// The other node's file is nowhere: its location is all the rule needs.
-	expect(t, ask(false, at("b/same/SKILL.md", "tool", "lib", false), both), []string{"candy app", `"same"`, "ns.second", "candy lib", "box", "D-VAL-27"})
-	expect(t, ask(false, at("b/same/SKILL.md", "tool", "lib", false), apart))
-	expect(t, ask(false, at("b/same/SKILL.md", "core", "lib", false), apart), []string{`"same"`, "ns.second", "family core", "D-VAL-29"})
-	expect(t, ask(false, at("b/same/SKILL.md", "core", "", false), nil), []string{"ns.second", "D-VAL-29"})
-	expect(t, ask(false, at("b/same/SKILL.md", "core", "lib", false), both), []string{"D-VAL-27"}, []string{"D-VAL-29"})
-	expect(t, ask(false, at("b/other/SKILL.md", "core", "lib", false), both))
-	expect(t, ask(true, at("b/same.md", "core", "lib", true), both), []string{"agent definition", "D-VAL-27"}, []string{"agent definition", "D-VAL-29"})
-	expect(t, ask(false, at("b/same.md", "core", "lib", true), both)) // an agent definition is no skill
+	expect(t, ask("ns.second", false, at("b/same/SKILL.md", "tool", "lib", false), both), []string{"candy app", `"same"`, "ns.second", "candy lib", "box", "D-VAL-27"})
+	expect(t, ask("second", false, at("b/same/SKILL.md", "tool", "lib", false), apart))
+	expect(t, ask("second", false, at("b/same/SKILL.md", "core", "lib", false), apart), []string{`"same"`, "second", "family core", "D-VAL-29"})
+	expect(t, ask("second", false, at("b/same/SKILL.md", "core", "", false), nil), []string{"second", "D-VAL-29"})
+	expect(t, ask("second", false, at("b/same/SKILL.md", "core", "lib", false), both), []string{"D-VAL-27"}, []string{"D-VAL-29"})
+	expect(t, ask("second", false, at("b/other/SKILL.md", "core", "lib", false), both))
+	expect(t, ask("second", true, at("b/same.md", "core", "lib", true), both), []string{"agent definition", "D-VAL-27"}, []string{"agent definition", "D-VAL-29"})
+	expect(t, ask("second", false, at("b/same.md", "core", "lib", true), both)) // an agent definition is no skill
+
+	// Two projects of a load may each have the skill, such as one repository at two revs, until a stack composes both.
+	expect(t, ask("ns.second", false, at("b/same/SKILL.md", "core", "lib", false), apart))
+	expect(t, ask("ns.second", false, at("b/same/SKILL.md", "core", "lib", false), both), []string{"ns.second", "D-VAL-27"})
 
 	// A node of another kind is no skill, whatever its body says, and a field of a later release is no error.
 	source := at("b/same/SKILL.md", "core", "lib", false)
 	source.Kind = "source"
-	expect(t, ask(false, source, both))
+	expect(t, ask("second", false, source, both))
 	later := at("b/same/SKILL.md", "core", "lib", false)
 	later.Body["added_later"] = 1
-	expect(t, ask(false, later, nil), []string{"D-VAL-29"})
+	expect(t, ask("second", false, later, nil), []string{"D-VAL-29"})
 
 	// A value the rule needs and cannot read is an error naming both nodes.
 	for field, value := range map[string]any{"location": "/srv/SKILL.md", "family": "No Name", "owner": "No Name"} {
 		odd := at("b/same/SKILL.md", "core", "lib", false)
 		odd.Body[field] = value
-		expect(t, ask(false, odd, both), []string{"ns.second", "first", field})
+		expect(t, ask("ns.second", false, odd, both), []string{"ns.second", "first", field})
 	}
 }

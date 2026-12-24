@@ -63,7 +63,13 @@ func (s skill) ownerRef() spec.Ref {
 	if s.Owner == "" {
 		return ""
 	}
-	return s.name[:strings.LastIndex(string(s.name), ".")+1] + spec.Ref(s.Owner)
+	return s.project() + spec.Ref(s.Owner)
+}
+
+// project is the part of the node's name that stands for the project which defines it: its namespaces, each
+// with its dot. It is empty for the project of the call.
+func (s skill) project() spec.Ref {
+	return s.name[:strings.LastIndex(string(s.name), ".")+1]
 }
 
 // moniker is the name a harness knows the node by, which its location ends in: `<moniker>/SKILL.md`, or
@@ -114,8 +120,8 @@ func (s skill) checkFile(root spec.Directory, composed bool) error {
 }
 
 // rules checks a node against its file and against the other skill nodes of the load: D-VAL-27
-// where a stack composes its owner, and D-VAL-29 within its family. A shared moniker is reported at
-// each of the nodes that have it. No file of another node is opened: its location says its moniker.
+// where a stack composes its owner, and D-VAL-29 within its family and its project. A shared moniker is
+// reported at each of the nodes that have it. No file of another node is opened: its location says its moniker.
 func rules(_ context.Context, node spec.ValidateInput) ([]string, error) {
 	self, err := newSkill(node.Identity, node.Body)
 	if err != nil {
@@ -142,7 +148,7 @@ func rules(_ context.Context, node spec.ValidateInput) ([]string, error) {
 			broken = append(broken, fmt.Sprintf("the %s has the moniker %q, as %s has, the %s, and %s composes both (D-VAL-27)",
 				self, name, other.name, other, strings.Join(both, ", ")))
 		}
-		if other.Family == self.Family {
+		if other.Family == self.Family && other.project() == self.project() {
 			broken = append(broken, fmt.Sprintf("the %s has the moniker %q, as %s has, and both are in the family %s (D-VAL-29)", self, name, other.name, self.Family))
 		}
 	}

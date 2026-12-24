@@ -11,14 +11,16 @@ The kind `skill`: a skill, or an agent definition, that a repository gives the h
 
 - a location that does not end in the skill's name. The name is `name` in the file's frontmatter, and the
   location is `<name>/SKILL.md`, or `<name>.md` for an agent definition;
-- two skills with one name in one `family`.
+- two skills of one project with one name in one `family`. A project you import may have the same name in
+  the same family.
 
 A candy is a part that boxes are made of, and a skill can belong to one. When a box or a deployment
-includes that candy, these are refused too:
+includes that candy, the command refuses these too:
 
 - a skill whose file is missing, or whose `references/` directory, beside the file, holds anything but
   `.md` files;
-- two skills with one name, when both their candies are included.
+- two skills with one name, when one box or deployment includes both their candies. This holds for any two
+  families, and for the candies of an imported project.
 
 ## Use it
 
