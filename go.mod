@@ -3,8 +3,8 @@ module github.com/opencharly/plugin-skill
 go 1.27.5
 
 require (
-	github.com/opencharly/sdk v0.2026357.242
-	github.com/opencharly/spec v0.2026357.2100
+	github.com/opencharly/sdk v0.2026363.2322
+	github.com/opencharly/spec v0.2026364.140
 )
 
 require (
