@@ -16,7 +16,7 @@ import (
 
 // skill is what the rules read of a `skill` node: a skill, or an agent definition when its body has
 // `agent:`. Another node's body may come from another release of this plugin, so no other field of it is
-// looked at (D-ROLE-8).
+// looked at.
 type skill struct {
 	name     spec.Ref        // in the load
 	Location spec.RelPath    `json:"location"`
@@ -58,7 +58,7 @@ func (s skill) String() string {
 }
 
 // ownerRef is the owner candy's name in the load: `owner:` names a candy of the project that defines the
-// node (D-REF-6), so both stand under the same namespaces.
+// node, so both stand under the same namespaces.
 func (s skill) ownerRef() spec.Ref {
 	if s.Owner == "" {
 		return ""
@@ -119,8 +119,8 @@ func (s skill) checkFile(root spec.Directory, composed bool) error {
 	return nil
 }
 
-// rules checks a node against its file and against the other skill nodes of the load: D-VAL-27
-// where a stack composes its owner, and D-VAL-29 within its family and its project. A shared moniker is
+// rules checks a node against its file and against the other skill nodes of the load: D-SKILL-3
+// where a stack composes its owner, and D-SKILL-4 within its family and its project. A shared moniker is
 // reported at each of the nodes that have it. No file of another node is opened: its location says its moniker.
 func rules(_ context.Context, node spec.ValidateInput) ([]string, error) {
 	self, err := newSkill(node.Identity, node.Body)

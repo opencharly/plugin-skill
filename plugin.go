@@ -1,8 +1,8 @@
 // Package skill serves the kind `skill`: a skill, or an agent definition. `validate` holds a node to its
-// file and to the other skills of the load (D-VAL-27, D-VAL-29).
+// file and to the other skills of the load (D-SKILL-3, D-SKILL-4).
 //
 // Core calls NewServer in its own process for the copy its binary carries, and cmd/serve starts the
-// same server as a process of its own (D-CORE-4, D-PROTO-3).
+// same server as a process of its own.
 package skill
 
 import (
