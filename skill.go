@@ -130,7 +130,7 @@ func rules(_ context.Context, node spec.ValidateInput) ([]string, error) {
 	stacks := composing(node.Stack, self.ownerRef())
 	var broken []string
 	if err := self.checkFile(node.Repo_root, len(stacks) > 0); err != nil {
-		broken = append(broken, fmt.Sprintf("the %s: %v (D-VAL-27)", self, err))
+		broken = append(broken, fmt.Sprintf("the %s: %v (D-SKILL-3)", self, err))
 	}
 	name := self.moniker()
 	for _, at := range slices.Sorted(maps.Keys(node.Node)) {
@@ -145,11 +145,11 @@ func rules(_ context.Context, node spec.ValidateInput) ([]string, error) {
 			continue
 		}
 		if both := intersection(stacks, composing(node.Stack, other.ownerRef())); len(both) > 0 {
-			broken = append(broken, fmt.Sprintf("the %s has the moniker %q, as %s has, the %s, and %s composes both (D-VAL-27)",
+			broken = append(broken, fmt.Sprintf("the %s has the moniker %q, as %s has, the %s, and %s composes both (D-SKILL-3)",
 				self, name, other.name, other, strings.Join(both, ", ")))
 		}
 		if other.Family == self.Family && other.project() == self.project() {
-			broken = append(broken, fmt.Sprintf("the %s has the moniker %q, as %s has, and both are in the family %s (D-VAL-29)", self, name, other.name, self.Family))
+			broken = append(broken, fmt.Sprintf("the %s has the moniker %q, as %s has, and both are in the family %s (D-SKILL-4)", self, name, other.name, self.Family))
 		}
 	}
 	return broken, nil

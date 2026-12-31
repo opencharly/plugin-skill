@@ -122,13 +122,13 @@ func TestASkillHasItsFile(t *testing.T) {
 				if want == nil {
 					expect(t, got)
 				} else {
-					expect(t, got, append(want, "D-VAL-27"))
+					expect(t, got, append(want, "D-SKILL-3"))
 				}
 			})
 		}
 	}
 	expect(t, validate(t, plugin, spec.ValidateInput{Identity: "guide", Repo_root: spec.Directory(r),
-		Body: body("moved/SKILL.md", "core", "", false)}), []string{"the skill:", `"moved"`, "D-VAL-27"})
+		Body: body("moved/SKILL.md", "core", "", false)}), []string{"the skill:", `"moved"`, "D-SKILL-3"})
 }
 
 func TestSkillsDoNotShareAMoniker(t *testing.T) {
@@ -157,18 +157,18 @@ func TestSkillsDoNotShareAMoniker(t *testing.T) {
 	apart := map[string][]spec.Ref{"box": {"app"}, "pod": {"lib", "ns.lib"}}
 
 	// The other node's file is nowhere: its location is all the rule needs.
-	expect(t, ask("ns.second", false, at("b/same/SKILL.md", "tool", "lib", false), both), []string{"candy app", `"same"`, "ns.second", "candy lib", "box", "D-VAL-27"})
+	expect(t, ask("ns.second", false, at("b/same/SKILL.md", "tool", "lib", false), both), []string{"candy app", `"same"`, "ns.second", "candy lib", "box", "D-SKILL-3"})
 	expect(t, ask("second", false, at("b/same/SKILL.md", "tool", "lib", false), apart))
-	expect(t, ask("second", false, at("b/same/SKILL.md", "core", "lib", false), apart), []string{`"same"`, "second", "family core", "D-VAL-29"})
-	expect(t, ask("second", false, at("b/same/SKILL.md", "core", "", false), nil), []string{"second", "D-VAL-29"})
-	expect(t, ask("second", false, at("b/same/SKILL.md", "core", "lib", false), both), []string{"D-VAL-27"}, []string{"D-VAL-29"})
+	expect(t, ask("second", false, at("b/same/SKILL.md", "core", "lib", false), apart), []string{`"same"`, "second", "family core", "D-SKILL-4"})
+	expect(t, ask("second", false, at("b/same/SKILL.md", "core", "", false), nil), []string{"second", "D-SKILL-4"})
+	expect(t, ask("second", false, at("b/same/SKILL.md", "core", "lib", false), both), []string{"D-SKILL-3"}, []string{"D-SKILL-4"})
 	expect(t, ask("second", false, at("b/other/SKILL.md", "core", "lib", false), both))
-	expect(t, ask("second", true, at("b/same.md", "core", "lib", true), both), []string{"agent definition", "D-VAL-27"}, []string{"agent definition", "D-VAL-29"})
+	expect(t, ask("second", true, at("b/same.md", "core", "lib", true), both), []string{"agent definition", "D-SKILL-3"}, []string{"agent definition", "D-SKILL-4"})
 	expect(t, ask("second", false, at("b/same.md", "core", "lib", true), both)) // an agent definition is no skill
 
 	// Two projects of a load may each have the skill, such as one repository at two revs, until a stack composes both.
 	expect(t, ask("ns.second", false, at("b/same/SKILL.md", "core", "lib", false), apart))
-	expect(t, ask("ns.second", false, at("b/same/SKILL.md", "core", "lib", false), both), []string{"ns.second", "D-VAL-27"})
+	expect(t, ask("ns.second", false, at("b/same/SKILL.md", "core", "lib", false), both), []string{"ns.second", "D-SKILL-3"})
 
 	// A node of another kind is no skill, whatever its body says, and a field of a later release is no error.
 	source := at("b/same/SKILL.md", "core", "lib", false)
@@ -176,7 +176,7 @@ func TestSkillsDoNotShareAMoniker(t *testing.T) {
 	expect(t, ask("second", false, source, both))
 	later := at("b/same/SKILL.md", "core", "lib", false)
 	later.Body["added_later"] = 1
-	expect(t, ask("second", false, later, nil), []string{"D-VAL-29"})
+	expect(t, ask("second", false, later, nil), []string{"D-SKILL-4"})
 
 	// A value the rule needs and cannot read is an error naming both nodes.
 	for field, value := range map[string]any{"location": "/srv/SKILL.md", "family": "No Name", "owner": "No Name"} {
